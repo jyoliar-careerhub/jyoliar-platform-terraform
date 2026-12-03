@@ -17,7 +17,7 @@ shared/                       # 공유 루트 — 환경 축이 없는 리소스
 ├── alert/                    # Discord 알림 채널 · webhook → Parameter Store
 ├── ci/                       # GitHub Actions 용 CodeBuild 러너 · ECR 저장소
 ├── cloudflare/               # DNS zone · 터널 · 엣지 보호 · external-dns 토큰 → Parameter Store
-└── iam/                      # 클러스터의 OIDC 발급자를 신뢰하는 IAM OIDC Provider 와 IRSA Role
+└── iam/                      # 클러스터의 OIDC 발급자를 신뢰하는 IAM OIDC Provider 와 IRSA Role · agent 전용 읽기 전용 IAM user
 envs/                         # 환경 루트 — envs/<env>/<루트>
 ├── prod/
 │   └── careerhub/            # prod 의 careerhub 재료 — _modules/careerhub/auth · _modules/cnpg-backup 호출 둘
@@ -62,7 +62,7 @@ lab/                          # 실험 루트 — AWS 모의 환경
 - **`tfc`** — 운영자의 `terraform login` 자격증명으로 `tfc/` 에서 `terraform plan` · `terraform apply` 한다. 조직 수준 tfe 토큰은 어느 워크스페이스에도 두지 않는다.
 - **워크스페이스 추가 · 개명 · 경로 변경**은 `tfc/` 의 PR 이다. 개명 · 경로 변경이면 그 루트의 `backend.tf` 도 같은 PR 에서 고친다. 새 루트의 `backend.tf` 는 루트 디렉터리를 만드는 PR 에 든다 — 워크스페이스가 먼저 서고 디렉터리가 뒤따른다(「새 환경 추가」).
 
-인프라 현황은 Terraform 으로만 본다 — 루트 디렉터리에서 `terraform state list` · `terraform show` · `terraform output`. AWS CLI 는 쓰지 않는다.
+인프라 현황은 루트 디렉터리에서 `terraform state list` · `terraform show` · `terraform output` 으로 본다.
 
 ## 변수
 

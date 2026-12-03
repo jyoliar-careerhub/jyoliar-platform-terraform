@@ -9,12 +9,6 @@
 
 이 규칙을 어기면 안 됩니다.
 
-## ⛔ 금지 사항
-
-- **AWS CLI 사용 금지** - 모든 인프라 작업은 Terraform으로만 수행
-- Terraform 인증 실패 시 AWS CLI로 대체하지 않고 오류 보고
-- `aws` 명령어 실행 금지 (`aws ec2`, `aws s3`, `aws iam` 등 모두 해당)
-
 ## 개요
 
 홈랩이 혼자 할 수 없는 것을 AWS와 Cloudflare에 Terraform으로 만드는 프로젝트입니다. 공유 리소스(`shared/`), 환경별 리소스(`envs/<env>/`), AWS 모의 환경(`lab/`)을 Terraform Cloud 워크스페이스로 나누고, 그 워크스페이스들은 `tfc/`가 선언합니다. 운영자용 설명은 `README.md`에 있습니다.
@@ -57,7 +51,7 @@
 | shared-alert | `shared/alert/` | shared | VCS | Discord 알림 채널 · webhook → Parameter Store |
 | shared-ci | `shared/ci/` | shared | VCS | CodeBuild 러너 · ECR 저장소 |
 | shared-cloudflare | `shared/cloudflare/` | shared | VCS | DNS zone · 터널 · 엣지 보호 · external-dns 토큰 |
-| shared-iam | `shared/iam/` | shared | VCS | IAM OIDC Provider · IRSA Role |
+| shared-iam | `shared/iam/` | shared | VCS | IAM OIDC Provider · IRSA Role · agent 전용 읽기 전용 IAM user |
 | prod-careerhub | `envs/prod/careerhub/` | prod-careerhub | VCS | Zitadel masterkey · Google OAuth 클라이언트 → Parameter Store · PostgreSQL 백업 S3 버킷과 그 IRSA Role |
 | stg-careerhub | `envs/stg/careerhub/` | stg-careerhub | VCS | prod-careerhub 와 같은 재료의 stg 한 벌 |
 | lab-vpc | `lab/vpc/` | lab | VCS | VPC, Subnets, Route Tables |
@@ -113,7 +107,7 @@
 
 ## 인프라 상태 확인
 
-인프라 현황 확인 시 **Terraform 명령어**를 사용합니다. AWS CLI는 사용하지 않습니다.
+인프라 현황은 루트 디렉터리에서 **Terraform 명령어**로 확인합니다.
 
 | 용도 | 명령어 |
 |------|--------|
