@@ -15,13 +15,6 @@ resource "aws_iam_user" "agent" {
 
 data "aws_caller_identity" "current" {}
 
-# 리소스 조회 — ViewOnlyAccess 는 목록과 기본 메타데이터에 머문다.
-# (ReadOnlyAccess 는 S3 객체 · DynamoDB 항목 같은 저장 데이터까지 읽으므로 쓰지 않는다.)
-resource "aws_iam_user_policy_attachment" "agent_view_only" {
-  user       = aws_iam_user.agent.name
-  policy_arn = "arn:aws:iam::aws:policy/job-function/ViewOnlyAccess"
-}
-
 resource "aws_iam_user_policy" "agent" {
   name = "agent-readonly"
   user = aws_iam_user.agent.name
@@ -85,11 +78,19 @@ resource "aws_iam_user_policy" "agent" {
   })
 }
 
-# 이 user 에 붙는 권한은 위 둘이 전부다 — 밖에서 붙인 정책은 apply 때 떼어진다.
-# 그룹 소속은 선언하지 않는다.
+# 이 user 에 붙는 권한은 ViewOnlyAccess 와 위 인라인 정책이 전부다 — 밖에서 붙인 정책은
+# plan 에 drift 로 드러나고 apply 때 떼어진다. 그룹 소속은 선언하지 않는다.
+#
+# 관리형 정책은 이 리소스가 직접 붙인다(목록에 있고 붙어 있지 않으면 attach) — 개별
+# aws_iam_user_policy_attachment 를 두지 않는다.
+#
+# 리소스 조회 — ViewOnlyAccess 는 목록과 기본 메타데이터에 머문다.
+# (ReadOnlyAccess 는 S3 객체 · DynamoDB 항목 같은 저장 데이터까지 읽으므로 쓰지 않는다.)
+#
+# destroy 는 정책을 떼지 않는다 — user 를 지울 때는 policy_arns = [] 로 먼저 apply 한다.
 resource "aws_iam_user_policy_attachments_exclusive" "agent" {
   user_name   = aws_iam_user.agent.name
-  policy_arns = [aws_iam_user_policy_attachment.agent_view_only.policy_arn]
+  policy_arns = ["arn:aws:iam::aws:policy/job-function/ViewOnlyAccess"]
 }
 
 resource "aws_iam_user_policies_exclusive" "agent" {
